@@ -1,0 +1,9 @@
+# Strike — LiveKit Egress (запис засідань у файл). Генерується командою «render» з .env.
+log_level: info
+api_key: ${LIVEKIT_KEY}
+api_secret: ${LIVEKIT_SECRET}
+ws_url: ws://livekit:7880
+redis:
+  address: valkey:6379
+# Файли пишуться в /out (том ./data/recordings), strike-core забирає їх звідти
+health_port: 8080

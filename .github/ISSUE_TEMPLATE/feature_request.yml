@@ -1,0 +1,26 @@
+name: Пропозиція
+description: Нова можливість або зміна в роботі модуля
+title: "[Пропозиція] "
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: module
+    attributes:
+      label: Модуль
+      options: [SPILKA, VNESOK, Strike, PPOSwiki, profBOT, Ollama, server (VPS), Уся система]
+    validations: { required: true }
+  - type: textarea
+    id: problem
+    attributes:
+      label: Яку задачу це розв'язує
+      description: Хто (Голова, профком, профбюро, член Профспілки) і що зараз незручно.
+    validations: { required: true }
+  - type: textarea
+    id: solution
+    attributes:
+      label: Як ви це бачите
+  - type: textarea
+    id: rules
+    attributes:
+      label: Нормативна основа (якщо є)
+      description: Пункт Інструкції з діловодства, Статуту, Положення, закону.

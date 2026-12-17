@@ -1,0 +1,215 @@
+# Strike — робочий простір ППОС ОНЕУ на Matrix (Synapse + Element «Strike» + відеозасідання LiveKit).
+# Запуск: .\strike.ps1 start (або: скопіюйте .env.example у .env, заповніть, потім  docker compose up -d --build).
+# Спільна мережа dcentralized-link з'єднує Strike з SPILKA (довідник, підписи, протоколи), VNESOK (сповіщення)
+# і Ollama; у неї входить лише strike-core. Створюється один раз:  docker network create dcentralized-link
+# (.\strike.ps1 start робить це сам).
+name: strike
+
+x-restart: &restart
+  restart: unless-stopped
+
+services:
+  # Одноразово перед стартом: генерує секрети і конфігурації з .env (повторно — безпечно)
+  init:
+    build: ./core
+    image: strike-core:local
+    command: ["python", "-m", "strike_core", "render"]
+    env_file: .env
+    environment:
+      STRIKE_TEMPLATES: /templates
+      STRIKE_GENERATED: /generated
+      STRIKE_SECRETS_DIR: /secrets
+      STRIKE_CHOWN_DIRS: /synapse-data:991:991
+      STRIKE_OPEN_DIRS: /recordings
+    volumes:
+      - synapse:/synapse-data
+      - ./recordings:/recordings
+      - ./synapse:/templates/synapse:ro
+      - ./livekit:/templates/livekit:ro
+      - ./web:/templates/web:ro
+      - ./generated:/generated
+      - ./secrets:/secrets
+    restart: "no"
+
+  postgres:
+    <<: *restart
+    image: docker.io/library/postgres:17.12-alpine3.24
+    environment:
+      POSTGRES_USER: synapse
+      POSTGRES_DB: synapse
+      POSTGRES_PASSWORD_FILE: /run/secrets-strike/postgres_password
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=C --lc-ctype=C"
+    volumes:
+      - pg:/var/lib/postgresql/data
+      - ./secrets:/run/secrets-strike:ro
+    depends_on:
+      init: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U synapse -d synapse"]
+      interval: 10s
+      retries: 10
+
+  synapse:
+    <<: *restart
+    image: matrixdotorg/synapse:v1.165.0
+    environment:
+      SYNAPSE_CONFIG_PATH: /config/homeserver.yaml
+      PYTHONPATH: /modules
+    volumes:
+      - ./generated/synapse:/config:ro
+      - ./synapse/strike_guard.py:/modules/strike_guard.py:ro
+      - ./secrets:/secrets:ro
+      - synapse:/data
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8008/health"]
+      interval: 15s
+      start_period: 60s
+      retries: 10
+
+  element:
+    <<: *restart
+    image: vectorim/element-web:v1.12.32
+    environment:
+      ELEMENT_WEB_PORT: "8080"
+    volumes:
+      - ./generated/element/config.json:/app/config.json:ro
+      - ./web/modules/strike:/modules/strike:ro
+    depends_on:
+      init: { condition: service_completed_successfully }
+
+  valkey:      # шина LiveKit і Egress (сумісна з Redis, BSD-3-Clause); дані не зберігаються
+    <<: *restart
+    image: docker.io/valkey/valkey:9.0.8-alpine3.24
+    command: ["valkey-server", "--save", "", "--appendonly", "no"]
+
+  livekit:
+    <<: *restart
+    image: livekit/livekit-server:v1.13.11
+    command: ["--config", "/etc/livekit/livekit.yaml"]
+    volumes:
+      - ./generated/livekit/livekit.yaml:/etc/livekit/livekit.yaml:ro
+    ports:
+      - "7881:7881/tcp"
+      - "${LIVEKIT_UDP_START:-50100}-${LIVEKIT_UDP_END:-50200}:${LIVEKIT_UDP_START:-50100}-${LIVEKIT_UDP_END:-50200}/udp"
+    depends_on:
+      valkey: { condition: service_started }
+      init: { condition: service_completed_successfully }
+
+  # Сервер запису засідань (Chrome + GStreamer усередині; потребує 2+ ядра ЦП)
+  egress:
+    <<: *restart
+    image: livekit/egress:v1.15.0
+    environment:
+      EGRESS_CONFIG_FILE: /etc/egress/egress.yaml
+    cap_add: [SYS_ADMIN]
+    shm_size: "1gb"
+    volumes:
+      - ./generated/livekit/egress.yaml:/etc/egress/egress.yaml:ro
+      - ./recordings:/out
+    depends_on:
+      livekit: { condition: service_started }
+
+  # Видає токени LiveKit учасникам Strike (MatrixRTC Authorization Service)
+  lk-jwt:
+    <<: *restart
+    image: ghcr.io/element-hq/lk-jwt-service:0.10.0
+    environment:
+      LIVEKIT_URL: "wss://${STRIKE_DOMAIN}/livekit/sfu"
+      LIVEKIT_KEY_FROM_FILE: /secrets/livekit_key
+      LIVEKIT_SECRET_FROM_FILE: /secrets/livekit_secret
+      LIVEKIT_FULL_ACCESS_HOMESERVERS: "${STRIKE_SERVER_NAME:-${STRIKE_DOMAIN}}"
+      LIVEKIT_REDIS_URL: "redis://valkey:6379"
+      LIVEKIT_JWT_BIND: ":8080"
+      LIVEKIT_INSECURE_SKIP_VERIFY_TLS: "${LIVEKIT_INSECURE_SKIP_VERIFY_TLS:-}"
+    volumes:
+      - ./secrets:/secrets:ro
+    depends_on:
+      init: { condition: service_completed_successfully }
+
+  strike-core:
+    <<: *restart
+    image: strike-core:local
+    build: ./core
+    env_file: .env
+    environment:
+      STRIKE_HOMESERVER_URL: http://synapse:8008
+      LIVEKIT_API_URL: http://livekit:7880
+      STRIKE_EGRESS_OUT_DIR: /out
+      STRIKE_DATA_DIR: /data
+      STRIKE_EXPORT_DIR: /export
+      STRIKE_RECORDINGS_DIR: /recordings
+      STRIKE_SECRETS_DIR: /secrets
+    volumes:
+      - ./secrets:/secrets
+      - strikecore:/data
+      - ./export:/export
+      - ./recordings:/recordings
+      - ${PPOSWIKI_PATH:-../PPOSwiki}:/pposwiki:ro   # вікі (лише читання): аватарки підрозділів і фото профкому
+    networks:
+      default: {}
+      link:
+        aliases: [strike-core]          # SPILKA звертається сюди: http://strike-core:8000/strike/api
+    depends_on:
+      synapse: { condition: service_healthy }
+
+  caddy:
+    <<: *restart
+    image: docker.io/library/caddy:2.11.9-alpine   # єдина точка входу dcentralized: strike., spilka., vnesok., wiki. (HTTPS)
+    env_file: .env
+    environment:
+      STRIKE_SITE_ADDRESS: "${STRIKE_SITE_ADDRESS:-${STRIKE_DOMAIN}}"
+      STRIKE_PUBLIC_URL: "https://${STRIKE_DOMAIN}"
+      STRIKE_FEDERATION_PORT: "443"
+      UPSTREAM_SYNAPSE: synapse:8008
+      UPSTREAM_LKJWT: lk-jwt:8080
+      UPSTREAM_LIVEKIT: livekit:7880
+      UPSTREAM_STRIKE_CORE: strike-core:8000
+      UPSTREAM_ELEMENT: element:8080
+      STRIKE_ASSETS_ROOT: /srv/strike-assets
+      STRIKE_BRAND_ROOT: /srv/strike-brand
+      # інші модулі dcentralized (мережа dcentralized-web); адреси — у .env (порожньо — лише для перевірки на цьому ПК)
+      SPILKA_SITE_ADDRESS: "${SPILKA_SITE_ADDRESS:-http://spilka.localhost}"
+      VNESOK_SITE_ADDRESS: "${VNESOK_SITE_ADDRESS:-http://vnesok.localhost}"
+      WIKI_SITE_ADDRESS: "${WIKI_SITE_ADDRESS:-http://wiki.localhost}"
+      UPSTREAM_SPILKA_WEB: spilka-web:8000
+      UPSTREAM_VNESOK_WEB: vnesok-web:8080
+      UPSTREAM_WIKI_WEB: wiki-web:80
+      DCENTRALIZED_SOURCE_ROOT: /srv/source
+    ports:
+      - "${STRIKE_HTTP_PORT:-80}:80"
+      - "${STRIKE_HTTPS_PORT:-443}:443"
+      - "${STRIKE_HTTPS_PORT:-443}:443/udp"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./web/assets:/srv/strike-assets:ro
+      - ./generated/brand:/srv/strike-brand:ro
+      - ../server/public/source:/srv/source:ro   # вихідний код запущеної версії (AGPL §13) — server/source.sh
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      default:
+        # lk-jwt перевіряє особу учасників через https://<домен>/.well-known — усередині Docker
+        # домен Strike веде прямо на Caddy
+        aliases: ["${STRIKE_DOMAIN}"]
+      web: {}              # вебсервери SPILKA, VNESOK, PPOSwiki
+    depends_on:
+      - element
+      - strike-core
+
+networks:
+  default: {}
+  link:
+    external: true
+    name: dcentralized-link
+  web:
+    external: true
+    name: dcentralized-web
+
+volumes:
+  pg:
+  synapse:
+  strikecore:
+  caddy_data:
+  caddy_config:

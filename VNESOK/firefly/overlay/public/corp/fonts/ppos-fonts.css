@@ -1,0 +1,142 @@
+/*
+ * Шрифти ППОС ОНЕУ для всього інтерфейсу Firefly III (підключається в усіх v3-лейаутах).
+ *
+ *   Cuprum     — основний текст, меню, таблиці, форми, суми (SIL Open Font License 1.1, див. OFL-Cuprum.txt).
+ *   Le Murmure — декоративні заголовки (SIL Open Font License 1.1, див. OFL-LeMurmure.txt): логотип, розділи бічного меню, назви сторінок, карток і вікон.
+ *                Цифри й знаки (0–9, ₴, №, …) для однаковості з таблицями й сумами
+ *                автоматично беруться з Cuprum — завдяки unicode-range нижче.
+ *
+ * Щоб повернути стандартний шрифт Firefly III, приберіть рядок <link … ppos-fonts.css> з лейаутів
+ * (його додає install-overlay.php) або видаліть цей файл і перезберіть образ.
+ */
+
+@font-face {
+    font-family: "Cuprum";
+    src: url("Cuprum-VF.woff2") format("woff2");
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Cuprum";
+    src: url("Cuprum-Italic-VF.woff2") format("woff2");
+    font-weight: 400 700;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Le Murmure";
+    src: url("LeMurmure-Regular.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    /* без цифр 0–9 (U+0030–0039), «…» і символів валют — їх малює Cuprum */
+    unicode-range: U+0020-002F, U+003A-007E, U+00A0-00FF, U+0400-045F, U+0490-0491, U+2010-2025, U+2030-205E;
+}
+
+:root,
+[data-bs-theme] {
+    --ppos-font-text: "Cuprum", "Roboto", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    --ppos-font-display: "Le Murmure", "Cuprum", "Roboto", system-ui, sans-serif;
+    --bs-font-sans-serif: var(--ppos-font-text);
+    --bs-body-font-family: var(--ppos-font-text);
+}
+
+/* Cuprum вужчий і нижчий за Roboto, тож увесь інтерфейс трохи збільшено (усі розміри Firefly задано в rem). */
+html {
+    font-size: 110%;
+}
+
+body {
+    font-family: var(--ppos-font-text);
+    font-feature-settings: "kern", "liga";
+    text-rendering: optimizeLegibility;
+}
+
+/* Суми й дати — цифри однакової ширини, щоб стовпці рівнялися. */
+table,
+.money-positive,
+.money-negative,
+.money-transfer,
+.info-box-number,
+.small-box h3 {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Le Murmure: заголовки ---------- */
+
+.brand-link .brand-text,
+.login-logo,
+.login-logo a,
+.sidebar-menu .nav-header,
+.app-content-header h3,
+.card-header .card-title,
+.card-title,
+.modal-title,
+h1, .h1,
+h2, .h2 {
+    font-family: var(--ppos-font-display);
+    font-weight: 400 !important;
+    font-synthesis: none;
+    letter-spacing: .01em;
+}
+
+.brand-link .brand-text {
+    font-size: 1.55rem;
+    line-height: 1;
+    letter-spacing: .03em;
+    vertical-align: middle;
+}
+
+.login-logo,
+.login-logo a {
+    font-size: 2.8rem;
+    letter-spacing: .03em;
+}
+
+.sidebar-menu .nav-header {
+    font-size: 1.32rem;
+    letter-spacing: .12em;
+    line-height: 1.1;
+    padding-top: 1rem;
+    padding-bottom: .25rem;
+    color: var(--bs-emphasis-color);
+    opacity: .72;
+}
+
+/* Назва сторінки: «Інвентар», «Звітність»… Підзаголовок лишається звичайним текстом. */
+.app-content-header h3 {
+    font-size: 2.3rem;
+    line-height: 1.1;
+}
+
+.app-content-header h3 > small,
+.app-content-header h3 .text-muted {
+    font-family: var(--ppos-font-text);
+    font-size: .95rem;
+    letter-spacing: 0;
+    margin-left: .25rem;
+}
+
+.app-content-header h3 > .bi,
+.app-content-header h3 > em.bi {
+    font-size: .8em;
+    vertical-align: .05em;
+}
+
+.card-header .card-title,
+.card-title {
+    font-size: 1.28rem;
+    line-height: 1.15;
+}
+
+.modal-title {
+    font-size: 1.45rem;
+}
+
+/* Посилання в заголовках карток («Рахунки», «Бюджети» на головній) — тим самим шрифтом. */
+.card-title a {
+    font-family: inherit;
+}

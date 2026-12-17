@@ -1,0 +1,5 @@
+.env
+.db.env
+import/
+__pycache__/
+*.pyc

@@ -1,0 +1,126 @@
+# SPILKA · ППОС ОНЕУ — корпоративна збірка Paperless-ngx (діловодство). Тека: dcentralized/SPILKA
+# Запуск (Windows: Docker Desktop; сервер: Docker Engine + compose plugin):
+#   docker network create dcentralized-link     — один раз на машину: спільна мережа модулів dcentralized
+#   docker compose up -d --build
+# Зв'язок з VNESOK, Strike, PPOSwiki й Ollama — через мережу dcentralized-link (лише рушії й API, без баз даних);
+# вмикається відповідним секретом у .env (VNESOK_ENGINE_SECRET, STRIKE_SHARED_SECRET, CORP_WIKI_TOKEN).
+name: paperless-pposoneu
+
+services:
+  broker:
+    image: docker.io/library/redis:8.10.3
+    container_name: spilka_redis
+    restart: unless-stopped
+    volumes:
+      - redisdata:/data
+    networks: [spilka]
+
+  db:
+    image: docker.io/library/postgres:18.7
+    container_name: spilka_db
+    restart: unless-stopped
+    volumes:
+      - pgdata:/var/lib/postgresql
+    environment:
+      POSTGRES_DB: ${PAPERLESS_DBNAME:-paperless}
+      POSTGRES_USER: ${PAPERLESS_DBUSER:-paperless}
+      POSTGRES_PASSWORD: ${PAPERLESS_DBPASS}
+    networks: [spilka]
+
+  gotenberg:   # конвертація DOCX/XLSX/листів у PDF під час надходження в архів
+    image: docker.io/gotenberg/gotenberg:8.38.1   # версія, з якою тестується Paperless-ngx 3.4.2
+    container_name: spilka_gotenberg
+    restart: unless-stopped
+    command:
+      - "gotenberg"
+      - "--chromium-disable-javascript=true"
+      - "--chromium-allow-list=file:///tmp/.*"
+    networks: [spilka]
+
+  tika:        # витяг тексту з офісних документів і пошти
+    image: docker.io/apache/tika:3.3.1.0   # Paperless-ngx 3.4.2 тестується з Tika 3.3.1.0 (latest = Tika 4)
+    container_name: spilka_tika
+    restart: unless-stopped
+    networks: [spilka]
+
+  webserver:
+    build:
+      context: ./paperless
+      args:
+        PAPERLESS_TAG: ${PAPERLESS_TAG:-3.4.2}
+    image: pposoneu/paperless-spilka:${PAPERLESS_TAG:-3.4.2}
+    container_name: spilka_paperless
+    restart: unless-stopped
+    depends_on:
+      - db
+      - broker
+      - gotenberg
+      - tika
+      - docs-engine
+    ports:   # лише цей комп'ютер; ззовні — через Caddy (Strike) за HTTPS
+      - "${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8000}:8000"
+    env_file: .env
+    environment:
+      PAPERLESS_REDIS: redis://broker:6379
+      PAPERLESS_DBHOST: db
+      PAPERLESS_TIKA_ENABLED: 1
+      PAPERLESS_TIKA_GOTENBERG_ENDPOINT: http://gotenberg:3000
+      PAPERLESS_TIKA_ENDPOINT: http://tika:9998
+      CORP_ENGINE_URL: http://docs-engine:8000
+      CORP_SHARED_DIR: /corp-shared
+    volumes:
+      - data:/usr/src/paperless/data
+      - media:/usr/src/paperless/media
+      - ./export:/usr/src/paperless/export
+      - ./consume:/usr/src/paperless/consume
+      - corp_shared:/corp-shared
+    networks:
+      spilka: {}
+      web:                 # мережа Caddy (єдина точка входу HTTPS); у ній лише вебсервери модулів
+        aliases: [spilka-web]
+
+  docs-engine:
+    build: ./engine
+    image: pposoneu/spilka-engine:1.0
+    hostname: docs-engine
+    container_name: spilka_engine
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      CORP_DATA_DIR: /data
+      CORP_SHARED_DIR: /corp-shared
+      PAPERLESS_INTERNAL_URL: http://webserver:8000
+      PPOSWIKI_DIR: /pposwiki
+      CORP_IMPORT_DIR: /import
+      VNESOK_ENGINE_URL: ${VNESOK_ENGINE_URL:-http://corp-engine:8000}   # діє, якщо задано VNESOK_ENGINE_SECRET
+      STRIKE_URL: ${STRIKE_URL:-http://strike-core:8000}                   # діє, якщо задано STRIKE_SHARED_SECRET
+    volumes:
+      - engine_data:/data
+      - corp_shared:/corp-shared
+      # вікі ППОС ОНЕУ (PPOSwiki) — лише читання: Помічник бере звідти нотатки, строки повноважень і новини
+      - ${PPOSWIKI_PATH:-../PPOSwiki}:/pposwiki:ro
+      # пакети імпорту архіву (import/<пакет>/manifest.json) — лише читання; рушій переносить їх в архів сам
+      - ./import:/import:ro
+    networks:
+      spilka: {}
+      link:
+        aliases: [docs-engine, spilka-engine]   # VNESOK, PPOSwiki → docs-engine; Strike → spilka-engine
+    # порт назовні не відкривається: доступ лише через Paperless-ngx (/corp/…) і з мережі dcentralized-link (з підписом)
+
+volumes:
+  data:
+  media:
+  pgdata:
+  redisdata:
+  engine_data:
+  corp_shared:
+
+networks:
+  spilka:
+    driver: bridge
+  link:
+    external: true
+    name: dcentralized-link
+  web:
+    external: true
+    name: dcentralized-web

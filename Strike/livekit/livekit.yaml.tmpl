@@ -1,0 +1,23 @@
+# Strike — LiveKit SFU (відеозасідання). Генерується командою «render» з .env.
+port: 7880
+bind_addresses: [""]
+log_level: info
+rtc:
+  tcp_port: 7881
+  port_range_start: ${LIVEKIT_UDP_START}
+  port_range_end: ${LIVEKIT_UDP_END}
+  use_external_ip: ${LIVEKIT_USE_EXTERNAL_IP}
+${LIVEKIT_NODE_IP_LINE}
+redis:
+  address: valkey:6379
+keys:
+  ${LIVEKIT_KEY}: ${LIVEKIT_SECRET}
+room:
+  # кімнати створює лише lk-jwt-service для учасників Strike
+  auto_create: false
+  empty_timeout: 300
+  departure_timeout: 30
+webhook:
+  api_key: ${LIVEKIT_KEY}
+  urls:
+    - http://lk-jwt:8080/sfu_webhook

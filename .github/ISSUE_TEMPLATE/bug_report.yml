@@ -1,0 +1,40 @@
+name: Помилка
+description: Щось працює не так, як описано в README
+title: "[Помилка] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Не додавайте персональних даних (ПІБ, телефони, e-mail членів, РНОКПП, скриншоти реєстру), вмісту `.env`,
+        токенів, паролів і банківських виписок. Замініть їх на «***».
+  - type: dropdown
+    id: module
+    attributes:
+      label: Модуль
+      options: [SPILKA, VNESOK, Strike, PPOSwiki, profBOT, Ollama, server (VPS), Кілька модулів / не знаю]
+    validations: { required: true }
+  - type: dropdown
+    id: env
+    attributes:
+      label: Де запущено
+      options: [Windows + Docker Desktop, VPS (Ubuntu), Інше]
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: Що сталося
+      description: Що ви робили, що очікували, що отримали.
+      placeholder: "1. Відкрив «Бланки» → «Заповнити» № 33\n2. Натиснув «На підпис»\n3. Отримав помилку …"
+    validations: { required: true }
+  - type: textarea
+    id: logs
+    attributes:
+      label: Журнал (без секретів)
+      description: "Напр.: `docker compose logs --tail 100 docs-engine` у теці модуля."
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Версія / коміт
+      placeholder: "git rev-parse --short HEAD"

@@ -1,0 +1,100 @@
+# dcentralized — що НЕ потрапляє в git.
+# Принцип: у репозиторії лише код, шаблони, приклади налаштувань і документація.
+# Секрети, персональні дані, банківські виписки, архіви й результати збірки — тільки на сервері/ПК і в резервних копіях.
+# Перевірити, чому файл ігнорується:   git check-ignore -v <шлях>
+
+# ── Секрети й локальні налаштування ──────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+!.env.test.example
+.db.env
+!.db.env.example
+**/secrets/
+!**/secrets/.gitkeep
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.kdbx
+credentials.json
+oauth_credentials.json
+token.json
+server/server.env
+.dcentralized-backup-pass
+
+# ── Персональні дані, архіви, банківські виписки ────────────────────────────────
+SPILKA/import/*
+!SPILKA/import/.gitkeep
+SPILKA/consume/*
+!SPILKA/consume/.gitkeep
+SPILKA/export/*
+!SPILKA/export/.gitkeep
+SPILKA/data/
+SPILKA/media/
+VNESOK/import/
+VNESOK/data/
+profBOT/data/
+Strike/export/
+Strike/recordings/
+Strike/directory.json
+PPOSwiki/data/фото/*
+!PPOSwiki/data/фото/README.txt
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# ── Вміст вікі (Obsidian-сховище) — окремо від коду, див. PPOSwiki/README.md ────
+PPOSwiki/vault/
+
+# ── Результати збірки й згенеровані файли ───────────────────────────────────────
+PPOSwiki/site/
+PPOSwiki/ППОС ОНЕУ — Вікі.html
+PPOSwiki/builder/assets/cache/
+Strike/generated/
+server/public/source/*
+!server/public/source/README.txt
+*.tar.gz
+*.tgz
+*.zip
+!**/test_data/**/*.zip
+
+# ── Python / Node / інструменти ─────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+venv*/
+profBOT/.python/
+node_modules/
+.vs/
+.idea/
+.vscode/
+*.suo
+*.user
+
+# ── Робочі й тимчасові теки ─────────────────────────────────────────────────────
+_backup/
+_tmp_patch/
+**/_to_delete/
+Claude outputs/
+*.tmp
+*.bak
+*.swp
+*.log
+.Rhistory
+.RData
+~$*
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# ── Вивантаження текстів для ручного редагування (tools/texts.py) ──────────────────────────────
+_texts/

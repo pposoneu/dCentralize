@@ -1,0 +1,7 @@
+.env
+vault/.ppos/cache/
+vault/.obsidian/workspace*.json
+site/.built
+**/__pycache__/
+*.tmp
+.keys/

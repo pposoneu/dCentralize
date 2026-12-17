@@ -1,0 +1,34 @@
+# Нормалізація кінців рядків: у репозиторії — LF, на Windows Git сам підставляє потрібне.
+* text=auto eol=lf
+
+# Скрипти Windows мають лишатися з CRLF
+*.ps1   text eol=crlf
+*.cmd   text eol=crlf
+*.bat   text eol=crlf
+
+# Shell-скрипти — завжди LF (інакше на VPS: "bad interpreter: /bin/bash^M")
+*.sh    text eol=lf
+
+# Двійкові файли — без жодних перетворень
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.ico   binary
+*.gif   binary
+*.webp  binary
+*.pdf   binary
+*.docx  binary
+*.doc   binary
+*.xlsx  binary
+*.xls   binary
+*.pptx  binary
+*.odt   binary
+*.woff  binary
+*.woff2 binary
+*.ttf   binary
+*.otf   binary
+*.zip   binary
+
+# Мови для статистики GitHub: вендорні бібліотеки не рахуються як власний код
+SPILKA/paperless/corp/static/corp/lib/** linguist-vendored
+VNESOK/firefly/overlay/public/corp/lib/** linguist-vendored

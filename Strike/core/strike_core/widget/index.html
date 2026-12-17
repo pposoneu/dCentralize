@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Засідання · Strike</title>
+<link rel="stylesheet" href="widget.css">
+<link rel="stylesheet" href="/strike-brand/tokens.css">
+</head>
+<body>
+<main id="app" aria-live="polite">
+  <div class="loading">Завантаження панелі засідань…</div>
+</main>
+<template id="t-convene">
+  <form class="convene" novalidate>
+    <div class="convene-head">
+      <h2 data-title>Скликати засідання</h2>
+      <button type="button" class="ghost" data-close aria-label="Закрити">✕</button>
+    </div>
+    <div class="grid">
+      <label>Дата<input type="date" name="date" required></label>
+      <label>Час<input type="time" name="time" required step="300"></label>
+      <label class="wide">Місце<input type="text" name="place" maxlength="200"></label>
+    </div>
+    <fieldset class="agenda">
+      <legend>Порядок денний</legend>
+      <ol data-items></ol>
+      <button type="button" class="ghost small" data-add>+ Додати питання</button>
+    </fieldset>
+    <fieldset class="ai">
+      <legend>Помічник (ШІ SPILKA)</legend>
+      <textarea name="hint" rows="2" maxlength="2000" placeholder="Що потрібно розглянути? Наприклад: затвердити план заходів на грудень, звіт про стипендіальну комісію…"></textarea>
+      <button type="button" class="secondary" data-ai>✨ Запропонувати порядок денний</button>
+      <span class="ai-status" data-ai-status></span>
+    </fieldset>
+    <p class="error" data-error hidden></p>
+    <div class="actions">
+      <button type="submit" class="primary" data-submit>Скликати</button>
+      <button type="button" class="danger ghost" data-cancel-meeting hidden>Скасувати засідання</button>
+    </div>
+  </form>
+</template>
+<script src="matrix-widget-api.min.js"></script>
+<script src="widget.js"></script>
+</body>
+</html>

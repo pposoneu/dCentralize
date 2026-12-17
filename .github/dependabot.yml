@@ -1,0 +1,29 @@
+# Dependabot: лише оновлення безпеки. Версії образів і пакетів у dCentralize закріплені свідомо, тому планові
+# оновлення вимкнено (open-pull-requests-limit: 0). Запити на злиття з'являються лише для відомих вразливостей і лише
+# тоді, коли в налаштуваннях репозиторію ввімкнено «Dependabot security updates». Кожне оновлення перевіряйте тестами
+# й на тестовому запуску, перш ніж зливати. На нові версії без вразливостей переходьте окремо, коли вирішите оновитися.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 0
+    labels: [dependencies]
+
+  - package-ecosystem: pip
+    directories: [/SPILKA/engine, /VNESOK/engine, /Strike/core, /profBOT, /PPOSwiki/sync]
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 0
+    labels: [dependencies]
+
+  - package-ecosystem: docker-compose
+    directories: [/SPILKA, /VNESOK, /PPOSwiki, /Strike, /Ollama, /profBOT]
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 0
+    labels: [dependencies, docker]
+
+  - package-ecosystem: docker
+    directories: [/SPILKA/engine, /SPILKA/paperless, /VNESOK/engine, /VNESOK/firefly, /Strike/core, /PPOSwiki/sync, /profBOT]
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 0
+    labels: [dependencies, docker]

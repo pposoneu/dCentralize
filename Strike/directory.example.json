@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "organization": {"name": "Первинна профспілкова організація студентів ОНЕУ", "short": "ППОС ОНЕУ"},
+  "head": {"email": "comitee@pposoneu.org"},
+  "credentials_to": ["comitee@pposoneu.org"],
+  "officials": [
+    {"email": "comitee@pposoneu.org", "name": "Прізвище Ім'я По батькові", "positions": ["Голова ППОС ОНЕУ"]},
+    {"email": "secretary@example.org", "name": "Прізвище Ім'я По батькові", "positions": ["Секретар профкому"]}
+  ],
+  "units": [
+    {"id": "profkom", "kind": "profkom", "name": "Профспілковий комітет", "short": "Профком",
+     "members": [
+       {"email": "comitee@pposoneu.org", "role": "chair", "title": "Голова профкому"},
+       {"email": "secretary@example.org", "role": "secretary", "title": "Секретар профкому"}
+     ]},
+    {"id": "pb-feup", "kind": "profburo", "name": "Профбюро ФЕУП", "short": "Профбюро ФЕУП", "members": []},
+    {"id": "kzps", "kind": "commission", "name": "Комісія з питань захисту прав студентів", "short": "КЗПС", "members": []},
+    {"id": "tk-skargy", "kind": "temp_commission", "name": "Тимчасова комісія з розгляду скарг", "short": "ТК скарги",
+     "valid_until": "2026-12-31", "members": []},
+    {"id": "rg-statut", "kind": "working_group", "name": "Робоча група з редакції Статуту", "short": "РГ Статут", "members": []}
+  ]
+}

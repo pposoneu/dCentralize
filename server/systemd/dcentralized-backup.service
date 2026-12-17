@@ -1,0 +1,11 @@
+[Unit]
+Description=dcentralized — резервна копія
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash @ROOT@/server/backup.sh
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=3h

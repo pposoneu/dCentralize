@@ -1,0 +1,53 @@
+# PPOSwiki · Вікі ППОС ОНЕУ — третій модуль dcentralized (поруч із SPILKA і VNESOK)
+#   wiki       — сайт вікі: http://localhost:8090 (з телефона в тій самій мережі: http://<IP-комп'ютера>:8090)
+#   wiki-sync  — кожні SYNC_EVERY_MIN хвилин тягне живі дані й перезбирає вікі (Obsidian-сховище vault/ + HTML)
+# Запуск:
+#   docker network create dcentralized-link     — один раз на машину: спільна мережа модулів dcentralized
+#   docker compose up -d --build
+# wiki-sync бачить у мережі dcentralized-link лише рушії SPILKA і VNESOK (зашифрований канал link v1),
+# а не їхні бази даних, Paperless-ngx чи Firefly III.
+name: ppos-wiki
+
+services:
+  wiki:
+    image: docker.io/library/nginx:1.30.8-alpine   # стабільна гілка nginx (1.27 більше не оновлюється)
+    container_name: ppos_wiki
+    restart: unless-stopped
+    ports:   # лише цей комп'ютер; ззовні — через Caddy (Strike) за HTTPS
+      - "${WIKI_BIND:-127.0.0.1}:${WIKI_PORT:-8090}:80"
+    volumes:
+      - ./site:/usr/share/nginx/html:ro
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      default: {}
+      web:
+        aliases: [wiki-web]
+
+  wiki-sync:
+    build:
+      context: .
+      dockerfile: sync/Dockerfile
+    image: pposoneu/wiki-sync:1.0
+    container_name: ppos_wiki_sync
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      WIKI_ROOT: /wiki
+      SPILKA_URL: http://docs-engine:8000
+      VNESOK_URL: http://corp-engine:8000
+      WIKI_KEYS: /keys                 # ключ каналу link v1 і закріплені ключі рушіїв — поза текою вікі
+    volumes:
+      - ./:/wiki
+      - keys:/keys
+    networks: [default, link]
+
+volumes:
+  keys:
+
+networks:
+  link:
+    external: true
+    name: dcentralized-link
+  web:
+    external: true
+    name: dcentralized-web

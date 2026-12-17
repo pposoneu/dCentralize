@@ -1,0 +1,266 @@
+Expected a date or a relative date such as \"today\" or \"in 30 days\".	Очікується дата або відносна дата, наприклад «сьогодні» чи «через 30 днів».
+Cannot set itself as parent.	Не можна вказати себе батьківським елементом.
+Cannot set parent to a descendant.	Не можна вказати батьківським елементом нащадка.
+version index	номер версії
+Index of this version within the root document.	Номер цієї версії в межах кореневого документа.
+Optional short label for a document version.	Необов’язкова коротка мітка версії документа.
+Bank	Банк
+Basket	Кошик для покупок
+Bell	Дзвоник
+Bookmark	Закладка
+Boxes	Коробки
+Briefcase	Портфель
+Building	Будівля
+Calculator	Калькулятор
+Calendar	Календар
+Camera	Фотоапарат
+Checklist	Чекліст
+Cash	Готівка
+Chat	Чат
+Check	Позначка
+Clipboard	Буфер обміну
+Clock	Годинник
+Credit card	Кредитна картка
+Download	Завантаження
+Envelope	Конверт
+Warning	Попередження
+File	Файл
+Checked file	Перевірений файл
+Locked file	Захищений файл
+Medical file	Медичний файл
+Person file	Особова справа
+Spreadsheet	Таблиця
+Text file	Текстовий файл
+Files	Файли
+Folder	Тека
+Gear	Шестерня
+Globe	Глобус
+Hash	Решітка
+Heart	Серце
+House	Будинок
+Inbox	Вхідні
+Journals	Журнали
+Task list	Список завдань
+Newspaper	Газета
+Attachment	Вкладення
+People	Люди
+Person	Особа
+Printer	Принтер
+Receipt	Квитанція
+Safe	Сейф
+Search	Пошук
+Send	Надіслати
+Shop	Магазин
+Stack	Стос
+Stars	Зірки
+Tag	Тег
+Telephone	Телефон
+Truck	Вантажівка
+Barcode	Штрихкод
+Wallet	Гаманець
+icon	значок
+custom fields query	запит за власними полями
+created to	створено до
+simple title search	простий пошук за назвою
+simple text search	простий пошук за текстом
+has duplicates	має дублікати
+Pending	Очікує
+Started	Розпочато
+Success	Успішно
+Failure	Помилка
+Revoked	Скасовано
+Consume File	Надходження файлу
+Sanity Check	Перевірка цілісності
+Index Optimize	Оптимізація індексу
+LLM Index	Індекс ШІ (LLM)
+Empty Trash	Очищення кошика
+Check Workflows	Перевірка робочих процесів
+Bulk Update	Масове оновлення
+Reprocess Document	Повторна обробка документа
+Build Share Link	Створення посилання для спільного доступу
+Bulk Delete	Масове видалення
+Apply AI Suggestions	Застосування пропозицій ШІ
+API Upload	Завантаження через API
+Folder Consume	Надходження з теки
+Email Consume	Надходження з пошти
+System	Система
+Manual	Вручну
+Celery task ID	ID завдання Celery
+Task Type	Тип завдання
+The kind of work being performed	Вид роботи, що виконується
+Trigger Source	Джерело запуску
+What initiated this task	Що запустило це завдання
+Status	Стан
+Completed	Завершено
+Duration (seconds)	Тривалість (секунди)
+Elapsed time from start to completion	Час від початку до завершення
+Time from task creation to worker pickup	Час від створення завдання до початку обробки
+Structured input parameters for the task	Структуровані вхідні параметри завдання
+Structured result data from task execution	Структуровані дані результату виконання завдання
+page	сторінка
+Page of the original file, starting at 1	Сторінка оригінального файлу, починаючи з 1
+format	формат
+document barcode	штрихкод документа
+document barcodes	штрихкоди документа
+Failed	Невдало
+size (bytes)	розмір (байти)
+last error	остання помилка
+file path	шлях до файлу
+built at	створено
+share link bundle	пакет для спільного доступу
+share link bundles	пакети для спільного доступу
+Share link bundle %(slug)s	Пакет для спільного доступу %(slug)s
+Custom Field	Власне поле
+has all of these tag(s)	має всі ці теги
+does not have these tag(s)	не має цих тегів
+has one of these document types	має один із цих типів документів
+does not have these document type(s)	не має цих типів документів
+does not have these correspondent(s)	не має цих кореспондентів
+has one of these correspondents	має одного з цих кореспондентів
+has this storage path	має цей шлях зберігання
+has one of these storage paths	має один із цих шляхів зберігання
+does not have these storage path(s)	не має цих шляхів зберігання
+filter custom field query	фільтр за запитом власних полів
+JSON-encoded custom field query expression.	Вираз запиту власних полів у форматі JSON.
+schedule offset days	зсув розкладу, днів
+The number of days to offset the schedule trigger by.	На скільки днів зсунути тригер за розкладом.
+schedule is recurring	розклад повторюється
+If the schedule should be recurring.	Чи повторюється розклад.
+The number of days between recurring schedule triggers.	Кількість днів між повторними спрацюваннями за розкладом.
+The field to check for a schedule trigger.	Поле, за яким перевіряється тригер за розкладом.
+schedule date custom field	власне поле з датою розкладу
+email subject	тема листа
+The subject of the email, can include some placeholders, see documentation.	Тема листа; може містити заповнювачі, див. документацію.
+email body	текст листа
+The body (message) of the email, can include some placeholders, see documentation.	Текст листа; може містити заповнювачі, див. документацію.
+emails to	адресати
+The destination email addresses, comma separated.	Адреси отримувачів, через кому.
+include document in email	додати документ до листа
+webhook url	адреса вебхука
+The destination URL for the notification.	Адреса, на яку надсилається сповіщення.
+use parameters	використовувати параметри
+send as JSON	надсилати як JSON
+webhook parameters	параметри вебхука
+The parameters to send with the webhook URL if body not used.	Параметри, що надсилаються на адресу вебхука, якщо тіло не використовується.
+webhook body	тіло вебхука
+The body to send with the webhook URL if parameters not used.	Тіло, що надсилається на адресу вебхука, якщо параметри не використовуються.
+webhook headers	заголовки вебхука
+The headers to send with the webhook URL.	Заголовки, що надсилаються на адресу вебхука.
+include document in webhook	додати документ до вебхука
+Webhook	Вебхук
+Password removal	Зняття пароля
+Move to trash	Перемістити до кошика
+Remote OCR	Віддалене розпізнавання (OCR)
+Apply AI suggestions	Застосувати пропозиції ШІ
+Document type	Тип документа
+Storage path	Шлях зберігання
+Created date	Дата створення
+Assign a document title, must  be a Jinja2 template, see documentation.	Задати назву документа; має бути шаблоном Jinja2, див. документацію.
+custom field values	значення власних полів
+Optional values to assign to the custom fields.	Необов’язкові значення для власних полів.
+email	ел. пошта
+webhook	вебхук
+passwords	паролі
+Passwords to try when removing PDF protection. Separate with commas or new lines.	Паролі, які пробувати під час зняття захисту PDF. Розділяйте комами або новими рядками.
+AI suggestion fields	поля пропозицій ШІ
+Which of the AI-suggested fields to apply to the document.	Які з полів, запропонованих ШІ, застосовувати до документа.
+create missing objects	створювати відсутні об’єкти
+Create suggested tags, correspondents, document types and storage paths that do not already exist instead of skipping them.	Створювати запропоновані теги, кореспондентів, типи документів і шляхи зберігання, яких ще немає, замість того щоб пропускати їх.
+overwrite existing values	перезаписувати наявні значення
+Apply suggestions even if the document already has a value for that field. Tags are always added to, never replaced.	Застосовувати пропозиції, навіть якщо в документа вже є значення цього поля. Теги завжди додаються, а не замінюються.
+workflow	робочий процес
+workflow trigger type	тип тригера робочого процесу
+date run	дата виконання
+workflow run	виконання робочого процесу
+workflow runs	виконання робочих процесів
+Insufficient permissions.	Недостатньо прав.
+Custom field id must be an integer: %(id)s	ID власного поля має бути цілим числом: %(id)s
+Custom field with id %(id)s does not exist	Власного поля з id %(id)s не існує
+Custom fields must be a list of integers or an object mapping ids to values.	Власні поля мають бути списком цілих чисел або об’єктом «id → значення».
+Some custom fields don't exist or were specified twice.	Деяких власних полів не існує або їх зазначено двічі.
+Duplicate document identifiers are not allowed.	Повторювані ідентифікатори документів не допускаються.
+Documents not found: %(ids)s	Документи не знайдено: %(ids)s
+Paperless-ngx account inactive	Обліковий запис SPILKA неактивний
+Account inactive.	Обліковий запис неактивний.
+This account is inactive.	Цей обліковий запис неактивний.
+Return to login	Повернутися до входу
+Don't have an account yet?	Ще не маєте облікового запису?
+Your new password has been set. You can now	Новий пароль установлено. Тепер можна
+log in	увійти
+Already have an account?	Уже маєте обліковий запис?
+Note: This is the first user account for this installation and will be granted superuser privileges.	Примітка: це перший обліковий запис у цій системі, йому буде надано права суперкористувача.
+Paperless-ngx Two-Factor Authentication	Двофакторна автентифікація SPILKA
+Your account is protected by two-factor authentication. Please enter an authenticator code:	Ваш обліковий запис захищено двофакторною автентифікацією. Введіть код із застосунку-автентифікатора:
+Code	Код
+Cancel	Скасувати
+An error occurred while attempting to login via your social network account. Back to the	Під час входу через обліковий запис соцмережі сталася помилка. Повернутися на
+login page	сторінку входу
+, 	, 
+Specify only one of text, title_search, query, or more_like_id.	Зазначте лише одне з: text, title_search, query або more_like_id.
+Invalid more_like_id	Неправильний more_like_id
+Invalid AI configuration.	Неправильна конфігурація ШІ.
+AI backend request timed out.	Минув час очікування відповіді сервісу ШІ.
+AI backend rejected the request. Check logs for details.	Сервіс ШІ відхилив запит. Подробиці — у журналі.
+Insufficient permissions to share document %(id)s.	Недостатньо прав, щоб поділитися документом %(id)s.
+Bundle is already being processed.	Пакет уже обробляється.
+The share link bundle is still being prepared. Please try again later.	Пакет для спільного доступу ще готується. Спробуйте пізніше.
+The share link bundle is unavailable.	Пакет для спільного доступу недоступний.
+auto	авто
+off	вимкнено
+Azure AI Document Intelligence	Azure AI Document Intelligence
+All supported documents	Усі підтримувані документи
+Only when a workflow enables it	Лише коли це вмикає робочий процес
+OpenAI-compatible	Сумісний з OpenAI
+Huggingface	Huggingface
+Ollama	Ollama
+Controls archive file generation	Керує створенням архівних файлів
+Enables barcode scanning	Вмикає сканування штрихкодів
+Enables barcode TIFF support	Вмикає підтримку штрихкодів у TIFF
+Sets the barcode string	Задає рядок штрихкоду
+Retains split pages	Зберігає сторінки-розділювачі
+Enables ASN barcode	Вмикає штрихкод АСН
+Sets the ASN barcode prefix	Задає префікс штрихкоду АСН
+Sets the barcode upscale factor	Задає коефіцієнт збільшення для штрихкодів
+Sets the barcode DPI	Задає DPI для штрихкодів
+Sets the maximum pages for barcode	Задає максимальну кількість сторінок для штрихкодів
+Enables tag barcode	Вмикає штрихкоди тегів
+Sets the tag barcode mapping	Задає відповідність штрихкодів тегам
+Enables splitting on tag barcodes	Вмикає розділення за штрихкодами тегів
+Stores the values of detected barcodes	Зберігає значення виявлених штрихкодів
+Sets the remote OCR engine	Задає рушій віддаленого розпізнавання
+Sets the remote OCR API key	Задає ключ API віддаленого розпізнавання
+Sets the remote OCR endpoint	Задає адресу сервісу віддаленого розпізнавання
+Sets which documents are sent to the remote OCR engine	Задає, які документи надсилаються на віддалене розпізнавання
+Enables AI features	Вмикає функції ШІ
+Sets the LLM embedding backend	Задає рушій ембедингів LLM
+Sets the LLM embedding model	Задає модель ембедингів LLM
+Sets the LLM embedding API key	Задає ключ API ембедингів LLM
+Sets the LLM embedding endpoint, optional	Задає адресу сервісу ембедингів LLM (необов’язково)
+Sets the LLM embedding chunk size	Задає розмір фрагмента ембедингів LLM
+Sets the LLM context size	Задає розмір контексту LLM
+Sets the LLM backend	Задає рушій LLM
+Sets the LLM model	Задає модель LLM
+Sets the LLM API key	Задає ключ API LLM
+Sets the LLM endpoint, optional	Задає адресу сервісу LLM (необов’язково)
+Sets the LLM output language	Задає мову відповідей LLM
+Sets the LLM timeout in seconds	Задає час очікування LLM у секундах
+Persian	Перська
+Indonesian	Індонезійська
+Vietnamese	В’єтнамська
+Chinese Traditional	Китайська (традиційна)
+IMAP	IMAP
+Gmail OAuth	Gmail (OAuth)
+Outlook OAuth	Outlook (OAuth)
+account type	тип облікового запису
+refresh token	токен оновлення
+The refresh token to use for token authentication e.g. with oauth2.	Токен оновлення для автентифікації за токеном, напр. OAuth2.
+The expiration date of the refresh token. 	Дата закінчення дії токена оновлення. 
+System default	Системне значення
+Text, then HTML	Спершу текст, потім HTML
+HTML, then text	Спершу HTML, потім текст
+HTML only	Лише HTML
+Text only	Лише текст
+pdf layout	макет PDF
+Stop processing further rules	Не обробляти наступні правила
+If True, no further rules will be processed after this one if any document is queued.	Якщо так, наступні правила не обробляються, якщо хоча б один документ поставлено в чергу.
+uid validity	дійсність UID

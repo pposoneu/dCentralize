@@ -1,0 +1,12 @@
+.env*
+data/
+tests/
+contract/
+credentials.json
+oauth_credentials.json
+token.json
+*.db
+__pycache__/
+secrets/
+_to_delete/
+.python/

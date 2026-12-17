@@ -1,0 +1,8 @@
+[Unit]
+Description=dcentralized — нагляд за модулями, сертифікатами й диском
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash @ROOT@/server/healthcheck.sh
+TimeoutStartSec=5min

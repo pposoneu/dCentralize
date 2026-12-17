@@ -1,0 +1,9 @@
+[Unit]
+Description=dcentralized — нагляд кожні 15 хвилин
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=15min
+
+[Install]
+WantedBy=timers.target

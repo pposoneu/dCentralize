@@ -1,0 +1,65 @@
+{
+    "default_server_config": {
+        "m.homeserver": {
+            "base_url": "${STRIKE_PUBLIC_URL}",
+            "server_name": "${STRIKE_SERVER_NAME}"
+        }
+    },
+    "disable_custom_urls": true,
+    "disable_guests": true,
+    "disable_login_language_selector": false,
+    "disable_3pid_login": false,
+    "brand": "Strike",
+    "default_theme": "light",
+    "default_country_code": "UA",
+    "default_device_display_name": "Strike",
+    "permalink_prefix": "${STRIKE_PUBLIC_URL}",
+    "room_directory": { "servers": [] },
+    "show_labs_settings": false,
+    "mobile_guide_toast": false,
+    "features": {
+        "feature_user_status": true
+    },
+    "setting_defaults": {
+        "language": "uk",
+        "UIFeature.registration": false,
+        "UIFeature.passwordReset": false,
+        "UIFeature.identityServer": false,
+        "UIFeature.thirdPartyId": false,
+        "UIFeature.deactivate": false,
+        "UIFeature.feedback": false,
+        "UIFeature.shareSocial": false,
+        "UIFeature.shareQrCode": false,
+        "UIFeature.locationSharing": false,
+        "UIFeature.roomHistorySettings": false,
+        "UIFeature.allowCreatingPublicRooms": false,
+        "UIFeature.allowCreatingPublicSpaces": false,
+        "UIFeature.advancedSettings": false,
+        "UIFeature.urlPreviews": false
+    },
+    "element_call": {
+        "use_exclusively": true,
+        "brand": "Strike · Засідання"
+    },
+    "branding": {
+        "auth_header_logo_url": "/strike-assets/logo.svg",
+        "welcome_background_url": "/strike-assets/background.svg",
+        "logo_link_url": "${STRIKE_PUBLIC_URL}",
+        "auth_footer_links": [
+            { "text": "${STRIKE_ORG_NAME}", "url": "${STRIKE_ORG_URL}" },
+            { "text": "Вихідний код (AGPL)", "url": "${STRIKE_PUBLIC_URL}/source/" }
+        ]
+    },
+    "embedded_pages": {
+        "login_for_welcome": true,
+        "home_url": "/strike-assets/home.html"
+    },
+    "privacy_policy_url": "",
+    "org.pposoneu.strike": {
+        "api_url": "${STRIKE_PUBLIC_URL}/strike/api",
+        "widget_url": "${STRIKE_PUBLIC_URL}/strike/widget/",
+        "widget_type": "org.pposoneu.strike.meeting",
+        "bot_user_id": "@${STRIKE_BOT_LOCALPART}:${STRIKE_SERVER_NAME}",
+        "spilka_url": "${SPILKA_PUBLIC_URL}"
+    }
+}

@@ -1,0 +1,94 @@
+/* Панель «Засідання» Strike. Кольори й шрифти — з /strike-brand/tokens.css (web/brand.json, стандарт dcentralized);
+   значення нижче — запасні, якщо tokens.css недоступний. Прямі кути, як у SPILKA і VNESOK. */
+:root {
+  --bg: #fbfbfc; --fg: #1f1a2e; --muted: #6b6578; --line: #dfe2e7; --soft: #f3f4f6;
+  --accent: #683993; --accent-hover: #55297f; --accent-fg: #ffffff; --accent-soft: #efe6f8;
+  --brand: #ad78e0; --brand-deep: #35206a; --orange: #ee8207;
+  --rec: #c62828; --rec-soft: #fdecec; --warn: #b45f06; --warn-soft: #fff1e0;
+  --radius: 0px; --font: Cuprum, Roboto, "Segoe UI", system-ui, sans-serif;
+  --font-display: "Le Murmure", Cuprum, Roboto, system-ui, sans-serif; color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #18181b; --fg: #ececf1; --muted: #a1a1aa; --line: #2d2d33; --soft: #121214;
+  --accent: #ad78e0; --accent-hover: #c7a2ef; --accent-fg: #121214; --accent-soft: #2b2139;
+  --brand: #ad78e0; --brand-deep: #c7a2ef; --orange: #ee8207;
+  --rec: #ff6b6b; --rec-soft: #3a1d1f; --warn: #f0a04b; --warn-soft: #33240f; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--fg);
+  font-family: var(--font); font-size: 15px; line-height: 1.45; }
+main { padding: 10px 14px 14px; }
+.loading, .notice { color: var(--muted); padding: 6px 0; }
+.notice.error { color: var(--rec); }
+
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.title { font-family: var(--font-display); font-weight: 400; font-size: 19px; letter-spacing: .03em; margin-right: auto;
+  display: flex; align-items: center; gap: 8px; color: var(--brand-deep); }
+:root[data-theme="dark"] .title { color: var(--fg); }
+.title small { font-family: var(--font); font-size: 14px; letter-spacing: 0; color: var(--muted); }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: var(--radius);
+  background: var(--soft); color: var(--muted); font-size: 13px; white-space: nowrap; }
+.chip.scheduled, .chip.announced { background: var(--accent-soft); color: var(--accent); }
+.chip.recording { background: var(--rec-soft); color: var(--rec); font-weight: 600; }
+.chip.recording::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--rec);
+  animation: pulse 1.2s infinite; }
+.chip.processing { background: var(--warn-soft); color: var(--warn); }
+@keyframes pulse { 50% { opacity: .25; } }
+
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+button { font: inherit; border-radius: var(--radius); border: 1px solid var(--line); background: var(--bg);
+  color: var(--fg); padding: 6px 14px; cursor: pointer; min-height: 32px; }
+button:hover:not(:disabled) { border-color: var(--muted); }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button:disabled { opacity: .55; cursor: progress; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 600; }
+button.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+button.secondary { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+button.rec { background: var(--rec); border-color: var(--rec); color: #fff; font-weight: 600; }
+button.danger { color: var(--rec); }
+button.ghost { background: transparent; border-color: transparent; }
+button.small { padding: 2px 8px; min-height: 26px; font-size: 13px; }
+button.confirming { box-shadow: 0 0 0 2px var(--rec) inset; }
+
+.details { margin-top: 10px; display: grid; gap: 4px; }
+.details .meta { color: var(--muted); font-size: 13px; }
+.details ol { margin: 4px 0 0; padding-left: 22px; }
+.details li { margin: 2px 0; }
+.details li .sp { color: var(--muted); font-size: 13px; }
+.hint { color: var(--muted); font-size: 13px; margin-top: 8px; }
+.recent { margin-top: 10px; font-size: 13px; color: var(--muted); }
+.recent a { color: var(--accent); }
+.toast { margin-top: 8px; padding: 6px 10px; border-radius: var(--radius); background: var(--soft); font-size: 13px; }
+.toast.err { background: var(--rec-soft); color: var(--rec); }
+
+.convene { margin-top: 10px; border: 1px solid var(--line); border-top: 3px solid var(--brand); border-radius: var(--radius); padding: 12px; }
+.convene-head { display: flex; align-items: center; justify-content: space-between; }
+.convene h2 { font-family: var(--font-display); font-weight: 400; font-size: 19px; letter-spacing: .03em; margin: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 10px 0; }
+.grid .wide { grid-column: 1 / -1; }
+label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+input, textarea { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 6px 8px; width: 100%; }
+:root[data-theme="dark"] input, :root[data-theme="dark"] textarea { background: #111113; }
+fieldset { border: 1px solid var(--line); border-radius: var(--radius); margin: 10px 0 0; padding: 8px 10px 10px; }
+legend { font-size: 13px; color: var(--muted); padding: 0 4px; }
+.agenda ol { margin: 0 0 6px; padding-left: 22px; display: grid; gap: 6px; }
+.agenda li .row { display: grid; grid-template-columns: 1fr 180px auto; gap: 6px; align-items: center; }
+.agenda li .row .tools { display: flex; gap: 2px; }
+@media (max-width: 560px) { .agenda li .row { grid-template-columns: 1fr; } }
+.ai textarea { margin-bottom: 6px; }
+.ai-status { margin-left: 8px; font-size: 13px; color: var(--muted); }
+.error { color: var(--rec); font-size: 13px; }
+.actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+
+/* Питання до розгляду (заяви на вступ із SPILKA) */
+.questions { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; display: grid; gap: 8px; }
+.q-head { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.q { border-left: 3px solid var(--brand); padding: 4px 0 4px 10px; display: grid; gap: 4px; }
+.q-title { font-weight: 600; }
+.q-chip { margin-left: 8px; font-weight: 400; }
+.q details { font-size: 13px; color: var(--muted); }
+.q details ul { margin: 4px 0 0; padding-left: 18px; }
+.q-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.q-link { font-size: 13px; color: var(--accent); }
+.agenda li[data-ref] input[name=title] { border-left: 3px solid var(--brand); }

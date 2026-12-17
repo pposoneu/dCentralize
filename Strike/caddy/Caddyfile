@@ -1,0 +1,162 @@
+# dcentralized — єдина точка входу (Caddy 2.11): Strike (Element, Synapse, LiveKit, strike-core), а також вебсервери
+# SPILKA, VNESOK і PPOSwiki у спільній мережі dcentralized-web. Сертифікати Let's Encrypt — автоматично для кожного домену.
+# Адреси: STRIKE_SITE_ADDRESS (напр. strike.pposoneu.org; http://localhost:8080 — без TLS для перевірки на одному ПК),
+# SPILKA_SITE_ADDRESS, VNESOK_SITE_ADDRESS, WIKI_SITE_ADDRESS (на сервері — spilka./vnesok./wiki.pposoneu.org; без них —
+# http://spilka.localhost тощо, лише для перевірки на цьому ПК).
+{
+	{$CADDY_GLOBAL_OPTIONS}
+}
+
+# --- спільне для всіх сайтів ---
+(security_headers) {
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Strict-Transport-Security "max-age=31536000"
+	}
+}
+
+# вихідний код запущеної версії (GNU AGPL-3.0, розділ 13) — архіви готує server/source.sh
+(source_code) {
+	redir /source /source/
+	handle /source/* {
+		root * {$DCENTRALIZED_SOURCE_ROOT}
+		uri strip_prefix /source
+		file_server browse
+	}
+}
+
+{$STRIKE_SITE_ADDRESS} {
+	{$CADDY_TLS_DIRECTIVE}
+	encode zstd gzip
+	import security_headers
+	import source_code
+
+	# --- виявлення сервера ---
+	handle /.well-known/matrix/server {
+		header Content-Type application/json
+		respond `{"m.server":"{$STRIKE_DOMAIN}:{$STRIKE_FEDERATION_PORT}"}`
+	}
+	handle /.well-known/matrix/client {
+		header Content-Type application/json
+		header Access-Control-Allow-Origin *
+		# io.element.e2ee: нові приватні розмови в Element — із шифруванням (саме шифрування особистих розмов
+		# гарантує модуль strike_guard на сервері). Вимагати ключ відновлення через well-known Element більше не вміє
+		# (secure_backup_required прибрано з Element Web) — його налаштовує кожен користувач, див. README «Шифрування».
+		respond `{"m.homeserver":{"base_url":"{$STRIKE_PUBLIC_URL}"},"org.matrix.msc4143.rtc_foci":[{"type":"livekit","livekit_service_url":"{$STRIKE_PUBLIC_URL}/livekit/jwt"}],"io.element.e2ee":{"default":true}}`
+	}
+
+	# --- Synapse ---
+	# федерацію вимкнено; відкрито лише перевірку OpenID-токенів (для відеозв'язку й віджетів)
+	handle /_matrix/federation/v1/openid/userinfo {
+		reverse_proxy {$UPSTREAM_SYNAPSE}
+	}
+	handle /_matrix/federation/* {
+		respond 404
+	}
+	handle /_matrix/key/* {
+		respond 404
+	}
+	# Admin API — лише зсередини мережі Docker (strike-core звертається напряму до synapse:8008)
+	handle /_synapse/admin/* {
+		respond 404
+	}
+	handle /_matrix/* {
+		reverse_proxy {$UPSTREAM_SYNAPSE}
+	}
+	handle /_synapse/client/* {
+		reverse_proxy {$UPSTREAM_SYNAPSE}
+	}
+
+	# --- відеозасідання (Element Call → LiveKit) ---
+	handle_path /livekit/jwt/* {
+		reverse_proxy {$UPSTREAM_LKJWT}
+	}
+	handle_path /livekit/sfu/* {
+		reverse_proxy {$UPSTREAM_LIVEKIT} {
+			flush_interval -1
+			transport http {
+				read_timeout 2m
+			}
+		}
+	}
+
+	# --- strike-core: API, віджет «Засідання» ---
+	handle /strike/* {
+		reverse_proxy {$UPSTREAM_STRIKE_CORE}
+	}
+
+	# --- бренд Strike поверх Element ---
+	handle /strike-assets/* {
+		root * {$STRIKE_ASSETS_ROOT}
+		uri strip_prefix /strike-assets
+		file_server
+	}
+	handle /strike-brand/* {
+		root * {$STRIKE_BRAND_ROOT}
+		uri strip_prefix /strike-brand
+		header Cache-Control "no-cache"
+		file_server
+	}
+	@icons path_regexp icon ^/vector-icons/(\d+)(?:\.[0-9a-f]+)?\.png$
+	handle @icons {
+		root * {$STRIKE_ASSETS_ROOT}
+		rewrite * /icons/{re.icon.1}.png
+		file_server
+	}
+	handle /manifest.json {
+		root * {$STRIKE_ASSETS_ROOT}
+		file_server
+	}
+
+	# --- Element Web («Strike») ---
+	handle {
+		reverse_proxy {$UPSTREAM_ELEMENT}
+	}
+}
+
+# --- SPILKA (Paperless-ngx + docs-engine): spilka.pposoneu.org ---
+{$SPILKA_SITE_ADDRESS} {
+	encode zstd gzip
+	import security_headers
+	import source_code
+	request_body {
+		max_size 200MB
+	}
+	handle {
+		reverse_proxy {$UPSTREAM_SPILKA_WEB} {
+			transport http {
+				read_timeout 10m
+				write_timeout 10m
+			}
+		}
+	}
+}
+
+# --- VNESOK (Firefly III + corp-engine): vnesok.pposoneu.org ---
+{$VNESOK_SITE_ADDRESS} {
+	encode zstd gzip
+	import security_headers
+	import source_code
+	request_body {
+		max_size 50MB
+	}
+	handle {
+		reverse_proxy {$UPSTREAM_VNESOK_WEB} {
+			transport http {
+				read_timeout 5m
+			}
+		}
+	}
+}
+
+# --- PPOSwiki (статичний сайт): wiki.pposoneu.org ---
+{$WIKI_SITE_ADDRESS} {
+	encode zstd gzip
+	import security_headers
+	import source_code
+	handle {
+		reverse_proxy {$UPSTREAM_WIKI_WEB}
+	}
+}

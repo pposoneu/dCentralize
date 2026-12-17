@@ -1,0 +1,10 @@
+.env
+__pycache__/
+.pytest_cache/
+consume/*
+!consume/.gitkeep
+export/*
+!export/.gitkeep
+# пакети імпорту архіву містять персональні дані (заяви, реєстр членів) — у репозиторій не потрапляють
+import/*
+!import/.gitkeep

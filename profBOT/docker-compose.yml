@@ -1,0 +1,26 @@
+# profBOT — модуль dcentralized (D:\dcentralized\profBOT)
+#
+# Тест:    docker compose -p profbot-test --env-file .env.test up -d --build
+# Бойовий: docker compose -p profbot      --env-file .env      up -d --build
+#
+# Різні -p → різні контейнери; дані в data/test і data/prod не перетинаються.
+services:
+  bot:
+    build: .
+    image: dcentralized/profbot:1.0.0
+    restart: unless-stopped
+    env_file:
+      - ${PROFBOT_ENV:-.env}
+    volumes:
+      - ./data:/app/data
+      - ./secrets:/app/secrets:ro          # credentials.json для Google Sheets (лише бойовий, якщо потрібно)
+      - ./test_data:/app/test_data:ro      # тестові комісії/клуби/фінанси можна правити без перезбирання
+    networks:
+      - dcentralized-link                     # docs-engine (SPILKA), corp-engine (VNESOK), ollama
+    # Вебхуки monobank (бойовий): Caddy у dcentralized-link → reverse_proxy <контейнер бота>:8085
+    # Порт на хості не публікується (Docker обходить UFW).
+    mem_limit: 256m
+
+networks:
+  dcentralized-link:
+    external: true

@@ -1,0 +1,100 @@
+# Strike — конфігурація Synapse. Файл генерується командою «render» з .env; правте шаблон, а не результат.
+server_name: "${STRIKE_SERVER_NAME}"
+public_baseurl: "${STRIKE_PUBLIC_URL}/"
+pid_file: /data/homeserver.pid
+report_stats: false
+serve_server_wellknown: false
+
+listeners:
+  - port: 8008
+    tls: false
+    type: http
+    x_forwarded: true
+    bind_addresses: ["0.0.0.0"]
+    resources:
+      # federation вимкнена; «openid» потрібен для віджетів і сервісу відеозв'язку (перевірка особи)
+      - names: [client, openid]
+        compress: false
+
+database:
+  name: psycopg2
+  args:
+    user: synapse
+    password: "${POSTGRES_PASSWORD}"
+    dbname: synapse
+    host: postgres
+    port: 5432
+    cp_min: 5
+    cp_max: 10
+
+log_config: "/config/log.config"
+media_store_path: /data/media_store
+max_upload_size: "${STRIKE_MAX_UPLOAD_MB}M"
+url_preview_enabled: false
+signing_key_path: "/secrets/synapse.signing.key"
+registration_shared_secret: "${SYNAPSE_REGISTRATION_SECRET}"
+macaroon_secret_key: "${SYNAPSE_MACAROON_SECRET}"
+form_secret: "${SYNAPSE_FORM_SECRET}"
+
+# Закрита система: без реєстрації, без федерації, без публічного каталогу кімнат
+enable_registration: false
+federation_domain_whitelist: []
+trusted_key_servers: []
+suppress_key_server_warning: true
+allow_public_rooms_over_federation: false
+allow_public_rooms_without_auth: false
+room_list_publication_rules:
+  - action: deny
+require_auth_for_profile_requests: true
+
+# Імена — лише з SPILKA (змінює бот через Admin API); e-mail змінює теж лише SPILKA
+enable_set_displayname: false
+enable_3pid_changes: false
+include_profile_updates_in_sync: true
+user_directory:
+  enabled: true
+  search_all_users: true
+  prefer_local_users: true
+
+password_config:
+  enabled: true
+  localdb_enabled: true
+  policy:
+    enabled: true
+    minimum_length: 16
+    require_digit: true
+    require_symbol: true
+    require_lowercase: true
+    require_uppercase: true
+
+# Особисті повідомлення між користувачами Strike з'являються одразу — запрошення в DM приймається автоматично.
+# Кімнати підрозділів і службові розмови бота Strike (підписи, засідання, сповіщення VNESOK) бот створює сам.
+auto_accept_invites:
+  enabled: true
+  only_for_direct_messages: true
+  only_from_local_users: true
+
+# Відеозв'язок (Element Call + LiveKit)
+experimental_features:
+  msc3266_enabled: true
+  msc4143_enabled: true
+  msc4222_enabled: true
+  msc4133_enabled: true
+max_event_delay_duration: 24h
+rc_message:
+  per_second: 0.5
+  burst_count: 30
+rc_delayed_event_mgmt:
+  per_second: 1
+  burst_count: 20
+matrix_rtc:
+  transports:
+    - type: livekit
+      livekit_service_url: "${STRIKE_PUBLIC_URL}/livekit/jwt"
+
+modules:
+  - module: strike_guard.StrikeGuard
+    config:
+      bot_user_id: "@${STRIKE_BOT_LOCALPART}:${STRIKE_SERVER_NAME}"
+      allow_admins: false
+      encrypt_dms: ${STRIKE_E2EE_DMS}

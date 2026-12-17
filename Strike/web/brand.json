@@ -1,0 +1,35 @@
+{
+    "_comment": "Єдине джерело дизайну Strike (стандарт dcentralized: SPILKA, VNESOK, PPOSwiki): тема Element, панель «Засідання», кнопки в шапці, домашня сторінка. Після зміни — .\\strike.ps1 start (render перегенерує).",
+    "name": "Strike",
+    "theme_names": {"light": "Світла", "dark": "Темна"},
+    "font": {
+        "general": "Cuprum, Roboto, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+        "display": "\"Le Murmure\", Cuprum, Roboto, system-ui, sans-serif",
+        "monospace": "\"JetBrains Mono\", Consolas, \"Courier New\", monospace",
+        "faces": [
+            {"font-family": "Cuprum", "font-weight": "400 700", "font-style": "normal", "font-display": "swap",
+             "src": [{"url": "/strike-assets/fonts/Cuprum-VF.woff2", "format": "woff2"}]},
+            {"font-family": "Cuprum", "font-weight": "400 700", "font-style": "italic", "font-display": "swap",
+             "src": [{"url": "/strike-assets/fonts/Cuprum-Italic-VF.woff2", "format": "woff2"}]},
+            {"font-family": "Le Murmure", "font-weight": "400", "font-style": "normal", "font-display": "swap",
+             "unicode-range": "U+0020-002F, U+003A-007E, U+00A0-00FF, U+0400-045F, U+0490-0491, U+2010-2025, U+2030-205E",
+             "src": [{"url": "/strike-assets/fonts/LeMurmure-Regular.woff2", "format": "woff2"}]}
+        ]
+    },
+    "base_font_size": 17,
+    "radius": "0px",
+    "light": {
+        "accent": "#683993", "accent_hover": "#55297f", "accent_fg": "#ffffff", "accent_soft": "#efe6f8",
+        "brand": "#ad78e0", "brand_deep": "#35206a", "orange": "#ee8207",
+        "danger": "#c62828", "danger_soft": "#fdecec", "warning": "#b45f06", "warning_soft": "#fff1e0",
+        "bg": "#fbfbfc", "fg": "#1f1a2e", "muted": "#6b6578", "line": "#dfe2e7", "soft": "#f3f4f6",
+        "sidebar": "#4b2b6e"
+    },
+    "dark": {
+        "accent": "#ad78e0", "accent_hover": "#c7a2ef", "accent_fg": "#121214", "accent_soft": "#2b2139",
+        "brand": "#ad78e0", "brand_deep": "#c7a2ef", "orange": "#ee8207",
+        "danger": "#ff6b6b", "danger_soft": "#3a1d1f", "warning": "#f0a04b", "warning_soft": "#33240f",
+        "bg": "#18181b", "fg": "#ececf1", "muted": "#a1a1aa", "line": "#2d2d33", "soft": "#121214",
+        "sidebar": "#0d0d0f"
+    }
+}

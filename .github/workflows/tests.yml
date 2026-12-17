@@ -1,0 +1,149 @@
+# Автоматичні перевірки dCentralize у GitHub Actions: тести кожного модуля, синтаксис скриптів і docker compose.
+# Даних організації (VNESOK/import, SPILKA/import, .env, секрети) у репозиторії немає, тому тести, яким потрібні
+# справжні банківські виписки, у CI пропускаються (див. VNESOK/engine/tests/conftest.py) і виконуються локально.
+name: Тести
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+jobs:
+  spilka:
+    name: SPILKA · docs-engine
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: SPILKA/engine/requirements*.txt
+      - name: LibreOffice і poppler (DOCX → PDF, pdftotext)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends libreoffice-writer libreoffice-calc poppler-utils fonts-liberation
+      - run: pip install -r requirements-dev.txt
+        working-directory: SPILKA/engine
+      - run: python -m pytest -q -W ignore
+        working-directory: SPILKA/engine
+
+  vnesok:
+    name: VNESOK · corp-engine
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: VNESOK/engine/requirements*.txt
+      - name: LibreOffice і poppler
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends libreoffice-writer libreoffice-calc poppler-utils fonts-liberation
+      - run: pip install -r requirements-dev.txt
+        working-directory: VNESOK/engine
+      - run: python -m pytest -q -W ignore -rs
+        working-directory: VNESOK/engine
+
+  strike:
+    name: Strike · strike-core
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: Strike/core/requirements.txt
+      - run: pip install -r requirements.txt pytest==9.2.0 pytest-asyncio==1.5.0
+        working-directory: Strike/core
+      - run: python -m pytest -q -W ignore
+        working-directory: Strike/core
+
+  profbot:
+    name: profBOT
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: profBOT/requirements*.txt
+      - run: pip install -r requirements-dev.txt
+        working-directory: profBOT
+      - run: python -m pytest -q -W ignore
+        working-directory: profBOT
+
+  wiki:
+    name: PPOSwiki · wiki-sync і tools
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: PPOSwiki/sync/requirements.txt
+      - run: pip install -r requirements.txt pytest==9.2.0
+        working-directory: PPOSwiki/sync
+      - run: python -m pytest -q -W ignore test_sources.py
+        working-directory: PPOSwiki/sync
+      - name: tools/texts.py (вивантаження текстів модулів)
+        run: python -m pytest -q -W ignore test_texts.py
+        working-directory: tools
+
+  static:
+    name: Скрипти, JS і docker compose
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Синтаксис shell-скриптів (bash -n) і кінці рядків LF
+        run: |
+          for f in server/*.sh Strike/strike.sh SPILKA/paperless/init/*.sh; do
+            bash -n "$f" && echo "ok  $f"
+            if grep -q $'\r' "$f"; then echo "::error file=$f::CRLF у shell-скрипті"; exit 1; fi
+          done
+      - name: Синтаксис JavaScript (node --check)
+        run: |
+          for f in SPILKA/paperless/corp/static/corp/corp.js VNESOK/firefly/overlay/public/corp/corp.js \
+                   Strike/web/modules/strike/index.js PPOSwiki/builder/web/app.js SPILKA/paperless/frontend/apply-overlay.mjs; do
+            node --check "$f" && echo "ok  $f"
+          done
+      - name: docker compose config (з .env.example)
+        run: |
+          for m in SPILKA VNESOK PPOSwiki Strike Ollama; do
+            ( cd "$m"
+              [ -f .env.example ] && cp .env.example .env
+              [ -f .db.env.example ] && cp .db.env.example .db.env
+              docker compose config -q && echo "ok  $m" )
+          done
+          ( cd profBOT && cp .env.example .env && docker compose -p profbot --env-file .env config -q && echo "ok  profBOT" )
+      - name: Жодних секретів і даних у репозиторії
+        run: |
+          bad=$(git ls-files | grep -E '(^|/)\.env$|(^|/)\.db\.env$|/secrets/[^.]|\.key$|\.pem$|\.db$|\.sqlite3?$|(^|/)import/[^.]' || true)
+          if [ -n "$bad" ]; then echo "::error::У git потрапили файли, яких там бути не повинно:"; echo "$bad"; exit 1; fi
+          echo "ok"

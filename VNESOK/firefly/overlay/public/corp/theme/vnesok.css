@@ -1,0 +1,154 @@
+/*
+ * VNESOK — оформлення інтерфейсу Firefly III для ППОС ОНЕУ (підключається після шрифтів у всіх v3-лейаутах).
+ *   1) логотип і назва VNESOK у лівому верхньому куті (розмітку змінює install-overlay.php);
+ *   2) прямі кути всіх елементів — таблиць, кнопок, полів, карток, вікон, вкладок, підказок;
+ *   3) темніший фон у світлій і темній темах (тема обирається в профілі Firefly III).
+ */
+
+/* ---------- 1. Логотип ---------- */
+
+.sidebar-brand .brand-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+}
+
+.sidebar-brand .brand-link .brand-image {
+    float: none;
+    height: 2.75rem;
+    max-height: none;
+    width: auto;
+    margin: 0;
+    opacity: 1 !important;
+}
+
+/* темний логотип — на світлій темі, світлий — на темній */
+.vnesok-logo--on-dark {
+    display: none !important;
+}
+
+[data-bs-theme=dark] .vnesok-logo--on-light {
+    display: none !important;
+}
+
+[data-bs-theme=dark] .vnesok-logo--on-dark {
+    display: inline-block !important;
+}
+
+.vnesok-mark img {
+    width: auto;
+    height: 100px;
+}
+
+.sidebar-brand .brand-link .brand-text {
+    font-family: var(--ppos-font-text, "Cuprum", sans-serif);
+    font-weight: 700 !important;
+    font-size: 1.6rem;
+    letter-spacing: .01em;
+    line-height: 1;
+}
+
+.sidebar-brand .brand-link .brand-text .pp-accent {
+    color: #ad78e0;
+}
+
+/* ---------- 2. Прямі кути ---------- */
+
+:root,
+[data-bs-theme] {
+    --bs-border-radius: 0;
+    --bs-border-radius-sm: 0;
+    --bs-border-radius-lg: 0;
+    --bs-border-radius-xl: 0;
+    --bs-border-radius-xxl: 0;
+    --bs-border-radius-2xl: 0;
+    --bs-border-radius-pill: 0;
+}
+
+*,
+*::before,
+*::after {
+    border-radius: 0 !important;
+}
+
+/* Лишаються круглими лише ті елементи, де коло — це зміст, а не кут: перемикачі-радіо, індикатори
+   завантаження, аватари, повзунки-«тумблери». */
+.form-check-input[type=radio],
+.spinner-border,
+.spinner-grow,
+.rounded-circle,
+.user-image,
+.direct-chat-img,
+.contacts-list-img,
+.timeline-icon,
+.lockscreen-image,
+.lockscreen-image > img {
+    border-radius: 50% !important;
+}
+
+.form-switch .form-check-input {
+    border-radius: 2em !important;
+}
+
+/* Активний пункт меню — пряма плашка з акцентом кольору логотипа. */
+.sidebar-wrapper .sidebar-menu .nav-link.active {
+    box-shadow: inset 3px 0 0 #ad78e0;
+}
+
+/* ---------- 3. Темніший фон ---------- */
+
+/* Світла тема: сторінка, меню й картки на тон-два темніші; поля вводу лишаються білими для контрасту. */
+:root,
+[data-bs-theme=light] {
+    --bs-body-bg: #f3f4f6;
+    --bs-body-bg-rgb: 243, 244, 246;
+    --bs-secondary-bg: #d4d8de;
+    --bs-secondary-bg-rgb: 212, 216, 222;
+    --bs-tertiary-bg: #dfe2e7;
+    --bs-tertiary-bg-rgb: 223, 226, 231;
+    --bs-border-color: #c6cbd3;
+}
+
+[data-bs-theme=light] .form-control,
+[data-bs-theme=light] .form-select,
+[data-bs-theme=light] .input-group-text {
+    background-color: #fff;
+}
+
+[data-bs-theme=light] .form-control:disabled,
+[data-bs-theme=light] .form-select:disabled {
+    background-color: #e9ecef;
+}
+
+/* Темна тема: майже чорна, у тон фону логотипа; картки трохи світліші за сторінку. */
+[data-bs-theme=dark] {
+    --bs-body-bg: #18181b;
+    --bs-body-bg-rgb: 24, 24, 27;
+    --bs-secondary-bg: #121214;
+    --bs-secondary-bg-rgb: 18, 18, 20;
+    --bs-tertiary-bg: #0d0d0f;
+    --bs-tertiary-bg-rgb: 13, 13, 15;
+    --bs-secondary-bg-subtle: #0a0a0b;
+    --bs-border-color: #2d2d33;
+    --bs-border-color-translucent: rgba(255, 255, 255, .09);
+}
+
+[data-bs-theme=dark] .form-control,
+[data-bs-theme=dark] .form-select,
+[data-bs-theme=dark] .input-group-text {
+    background-color: #111113;
+}
+
+/* На майже чорному тлі стандартний темно-бірюзовий контур кнопок і посилання погано читаються — світлішаємо. */
+[data-bs-theme=dark] .btn-outline-primary {
+    --bs-btn-color: #6cb4d3;
+    --bs-btn-border-color: #3f8fb2;
+}
+
+[data-bs-theme=dark] {
+    --bs-link-color: #6cb4d3;
+    --bs-link-color-rgb: 108, 180, 211;
+    --bs-link-hover-color: #9ccde2;
+    --bs-link-hover-color-rgb: 156, 205, 226;
+}

@@ -1,0 +1,11 @@
+.env
+.env.test
+data/
+credentials.json
+oauth_credentials.json
+token.json
+*.db
+__pycache__/
+.pytest_cache/
+secrets/
+.python/

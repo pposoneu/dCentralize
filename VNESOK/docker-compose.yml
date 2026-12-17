@@ -1,0 +1,92 @@
+# VNESOK · ППОС ОНЕУ — корпоративна збірка Firefly III (фінанси). Тека: dcentralized/VNESOK
+# Запуск (Windows: Docker Desktop; сервер: Docker Engine + compose plugin):
+#   docker network create dcentralized-link     — один раз на машину: спільна мережа модулів dcentralized
+#   docker compose up -d --build
+# Зв'язок з SPILKA (реєстр членів), Strike (сповіщення), PPOSwiki й Ollama — через dcentralized-link (лише рушій);
+# Firefly III і база даних у цю мережу не входять.
+name: firefly-pposoneu
+
+services:
+  app:
+    build:
+      context: ./firefly
+      args:
+        FIREFLY_TAG: ${FIREFLY_TAG:-version-6.7.9}
+    image: pposoneu/firefly-iii-corp:${FIREFLY_TAG:-version-6.7.9}
+    hostname: app
+    container_name: pposoneu_firefly
+    restart: always
+    stop_signal: SIGINT
+    env_file: .env
+    environment:
+      APP_NAME: VNESOK          # назва в листах і заголовках (замість «Firefly III»)
+    volumes:
+      - firefly_upload:/var/www/html/storage/upload
+    ports:   # лише цей комп'ютер; ззовні — через Caddy (Strike) за HTTPS
+      - "${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8080}:8080"
+    depends_on:
+      - db
+      - corp-engine
+    networks:
+      pposoneu: {}
+      web:                 # мережа Caddy (єдина точка входу HTTPS)
+        aliases: [vnesok-web]
+
+  db:
+    image: docker.io/library/mariadb:12.3.3   # поточна LTS; оновлювати свідомо (назад база не відкочується)
+    hostname: db
+    container_name: pposoneu_db
+    restart: always
+    env_file: .db.env
+    environment:
+      MARIADB_AUTO_UPGRADE: "1"   # якщо база створена старішою MariaDB — оновити системні таблиці (з резервною копією)
+    volumes:
+      - firefly_db:/var/lib/mysql
+    networks: [pposoneu]
+
+  corp-engine:
+    build: ./engine
+    image: pposoneu/corp-engine:1.0
+    hostname: corp-engine
+    container_name: pposoneu_engine
+    restart: always
+    env_file: .env
+    environment:
+      CORP_DATA_DIR: /data
+      CORP_IMPORT_DIR: /app/import
+      FIREFLY_INTERNAL_URL: http://app:8080
+      STRIKE_URL: ${STRIKE_URL:-http://strike-core:8000}   # діє, якщо задано STRIKE_NOTIFY_SECRET
+    volumes:
+      - corp_data:/data
+      - ./import:/app/import:ro
+    networks:
+      pposoneu: {}
+      link:
+        aliases: [corp-engine]   # SPILKA, PPOSwiki → corp-engine
+    # порт назовні не відкривається: доступ лише через Firefly III і з мережі dcentralized-link (з підписом)
+
+  cron:
+    image: docker.io/library/alpine:3.24.4
+    container_name: pposoneu_cron
+    restart: always
+    env_file: .env
+    init: true
+    command: ["sh", "-c", "apk add tzdata && (ln -s /usr/share/zoneinfo/$$TZ /etc/localtime || true) && echo \"0 3 * * * wget -qO- http://app:8080/api/v1/cron/$$STATIC_CRON_TOKEN;echo\" | crontab - && exec crond -f -L /dev/stdout"]
+    depends_on:
+      - app
+    networks: [pposoneu]
+
+volumes:
+  firefly_upload:
+  firefly_db:
+  corp_data:
+
+networks:
+  pposoneu:
+    driver: bridge
+  link:
+    external: true
+    name: dcentralized-link
+  web:
+    external: true
+    name: dcentralized-web

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#AD78E0">
+<title>Вікі ППОС ОНЕУ</title>
+<meta name="description" content="Вікі Первинної профспілкової організації студентів ОНЕУ: що таке профспілка, структура, склад, комісії, фінанси та чинні документи.">
+<link rel="icon" href="{{FAVICON}}">
+<style>
+@font-face{font-family:"Le Murmure";src:url(data:font/woff2;base64,{{FONT_DISPLAY}}) format("woff2");font-display:swap}
+@font-face{font-family:"Cuprum";src:url(data:font/woff2;base64,{{FONT_CUPRUM}}) format("woff2");font-display:swap}
+{{CSS}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <nav class="ribbon" aria-label="Панель дій">
+    <button class="icon-btn" data-act="home" title="Головна"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg></button>
+    <button class="icon-btn" id="btn-graph" data-act="graph" title="Граф зв'язків (Ctrl+G)"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="9" cy="18" r="2.5"/><path d="M8.2 7.2 15.6 7.6M7 8.4l1.4 7.2M16.4 10 10.8 16.4"/></svg></button>
+    <button class="icon-btn" data-act="search" title="Пошук (Ctrl+K)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
+    <div class="sp"></div>
+    <button class="icon-btn" data-act="theme" title="Світла / темна тема"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg></button>
+  </nav>
+
+  <aside class="side left" aria-label="Нотатки">
+    <div class="brand" data-act="home" title="Головна">
+      <img id="brand-dark" class="t-dark" alt="Профспілка студентів ОНЕУ">
+      <img id="brand-light" class="t-light" alt="Профспілка студентів ОНЕУ">
+    </div>
+    <div class="side-badge" id="side-badge"></div>
+    <div class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+      <input id="q" type="search" placeholder="Пошук у вікі…" autocomplete="off" aria-label="Пошук у вікі">
+      <kbd>Ctrl K</kbd>
+    </div>
+    <div class="scroll">
+      <div id="tree" class="tree"></div>
+      <div id="results" class="results" hidden></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="tabbar">
+      <button class="icon-btn mob" data-act="left" title="Нотатки"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <button class="icon-btn nav-arrow" data-act="back" title="Назад"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+      <button class="icon-btn nav-arrow" data-act="fwd" title="Вперед"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+      <div class="crumb" id="crumb"></div>
+      <button class="icon-btn mob" data-act="graph" title="Граф зв'язків"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="9" cy="18" r="2.5"/><path d="M8.2 7.2 15.6 7.6M7 8.4l1.4 7.2M16.4 10 10.8 16.4"/></svg></button>
+      <button class="icon-btn mob" data-act="theme" title="Тема"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg></button>
+      <button class="icon-btn mob r" data-act="right" title="Зв'язки сторінки"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/></svg></button>
+    </div>
+    <div class="view" id="view">
+      <article class="article" id="article"></article>
+      <footer class="site-foot" id="site-foot"></footer>
+    </div>
+  </main>
+
+  <aside class="side right" aria-label="Зв'язки сторінки">
+    <div class="scroll">
+      <div class="panel-h">Локальний граф <span><button data-act="lfit" title="Вмістити">вмістити</button><button data-act="lopen" title="Відкрити повний граф">весь граф</button></span></div>
+      <div class="local-graph"><canvas id="lg" aria-label="Локальний граф зв'язків поточної сторінки"></canvas></div>
+      <div class="panel-h">Зміст</div>
+      <nav class="outline" id="outline"></nav>
+      <div class="panel-h">Зворотні посилання</div>
+      <div class="backs" id="backs"></div>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+</div>
+
+<div class="modal" id="graph" role="dialog" aria-label="Граф зв'язків вікі">
+  <canvas id="gg"></canvas>
+  <div class="gtop">
+    <div class="gtitle"><img id="gbrand-dark" class="t-dark" alt=""><img id="gbrand-light" class="t-light" alt="">Граф зв'язків</div>
+    <label class="chip"><input type="checkbox" id="gdocs" checked> Документи</label>
+    <label class="chip"><input type="checkbox" id="grefs" checked> Посилання</label>
+    <label class="chip"><input type="checkbox" id="glabels" checked> Підписи</label>
+    <button class="chip btn" data-act="gfit">Вмістити</button>
+    <button class="chip btn" data-act="gclose" title="Закрити (Esc)">Закрити ✕</button>
+  </div>
+  <div class="glegend">
+    <span><i></i>органи, комісії, огляди</span>
+    <span><i class="sq"></i>документи</span>
+    <span><b style="display:inline-block;width:22px;height:3px;background:var(--lilac);border-radius:2px"></b>гілка ієрархії</span>
+    <span><b style="display:inline-block;width:22px;height:1px;background:var(--faint)"></b>посилання в тексті</span>
+    <span style="color:var(--faint);font-size:12.5px">колір обідка = колір таблички на лого</span>
+  </div>
+  <div class="ghint">Тягніть вузли · колесо або два пальці – масштаб<br>клік – відкрити сторінку</div>
+</div>
+<div class="pop" id="pop"></div>
+<div class="toast" id="toast"></div>
+<script>window.W={{DATA}};</script>
+<script>window.ATT={{ATT}};</script>
+<script>{{JS}}</script>
+</body>
+</html>
